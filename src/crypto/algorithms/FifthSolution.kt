@@ -14,9 +14,22 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.*
 
-
+/**
+ * Backend implementation for digital signature generation, verification, and RSA key management.
+ *
+ * Uses `SHA3-512` stream hashing combined with custom RSA encryption from [FourthSolution]
+ * and bundles signed artifacts into standalone `.zip` archives.
+ *
+ * @see FourthSolution
+ */
 class FifthSolution {
     val name: String = "DSA generator"
+
+    /**
+     * Returns the display identifier of this cryptographic module.
+     *
+     * @return Module name string.
+     */
     fun whoAmI(): String {
         return name
     }
@@ -26,6 +39,16 @@ class FifthSolution {
 
     val keyMaker = FourthSolution()
 
+    /**
+     * Holds filesystem attributes extracted from a target document.
+     *
+     * @property name File name including extension.
+     * @property path Absolute filesystem path to the file.
+     * @property type Detected MIME type or file extension.
+     * @property sizeBytes Total file size in bytes.
+     * @property createdAt Formatted creation timestamp.
+     * @property modifiedAt Formatted last-modification timestamp.
+     */
     data class FileMetadata(
         val name: String,
         val path: String,
@@ -55,9 +78,18 @@ class FifthSolution {
     //////// signature functions ////////
 
     /**
-     * Takes a `file of any kind` and signs it with provided `RSA key pair`.
+     * Signs the file specified by [inputFilePath] using the RSA key pair located in [keyFilePath]
+     * and packages the result into a `.zip` archive inside [outputFilePath].
      *
-     * @see [crypto.algorithms.FourthSolution]
+     * Workflow:
+     * 1. Validates and loads the target file via [loadFile].
+     * 2. Parses `.priv` and `.pub` keys via [setupSignature].
+     * 3. Computes a `SHA3-512` digest, encrypts it with the private key, and Base64-encodes the signature.
+     * 4. Bundles the original document, `key.pub`, and `.sign` file into `<filename>.zip`.
+     *
+     * @return `true` if the file was signed and archived successfully, `false` otherwise.
+     * @see FourthSolution
+     * @see createZipArchive
      */
     fun signThisFile(): Boolean {
         val cleanOutputDir = outputFilePath.trim().removeSurrounding("\"")
@@ -89,11 +121,23 @@ class FifthSolution {
         }
     }
 
+    /**
+     * Verifies the digital signature inside a signed `.zip` archive against a public RSA key.
+     */
     fun verifySignature() {
         TODO()
     }
 
-
+    /**
+     * Generates a fresh RSA key pair and exports `key.priv` and `key.pub` into a timestamped
+     * subdirectory (`key_export_yyyy-MM-dd_HH_mm_ss`) inside [outputFilePath].
+     *
+     * Also updates [keyFilePath] to point to the newly created export directory.
+     *
+     * @return `true` if both key files were generated and written to disk, `false` otherwise.
+     * @see keyGen
+     * @see generateKeyFile
+     */
     fun exportKeys(): Boolean {
         val cleanPath = outputFilePath.trim().removeSurrounding("\"")
 
@@ -116,9 +160,12 @@ class FifthSolution {
     //////// file handling functions ////////
 
     /**
-     * Function tries to load a file from [inputFilePath] location.
+     * Attempts to resolve and validate the target file from [inputFilePath].
      *
-     * @return true if everything okay, false file does not exist, can not be read or is not a file bad bad bad bad bad bad
+     * Updates [file] when the path points to an existing, readable regular file;
+     * resets [file] and [fileMetadata] to `null` on failure.
+     *
+     * @return `true` if the file exists and is readable, `false` otherwise.
      */
     fun loadFile(): Boolean {
         if (inputFilePath.isBlank()) {
@@ -143,11 +190,24 @@ class FifthSolution {
         }
     }
 
+    /**
+     * Extracts filesystem attributes (name, path, type, size, and timestamps) from [target].
+     *
+     * @param target Existing file to inspect.
+     * @return Populated [FileMetadata] instance.
+     */
     private fun extractMetadata(target: File): FileMetadata {
         TODO()
     }
 
-
+    /**
+     * Serializes a single RSA key component pair into `RSA <Base64>` format and writes it to disk.
+     *
+     * @param keyType Key suffix identifier (`"priv"` or `"pub"`).
+     * @param path Destination directory path or explicit target file path.
+     * @param dedicatedKey Pair of `(modulus, exponent)` representing the RSA key.
+     * @return `true` if the key file was successfully written, `false` on invalid input or I/O error.
+     */
     fun generateKeyFile(keyType: String, path: String, dedicatedKey: Pair<BigInteger, BigInteger>): Boolean {
         if (path.isBlank() || keyType.isBlank()) return false // technically redundant, better safe than sorry tho
 
@@ -158,10 +218,12 @@ class FifthSolution {
             val cleanPath = path.trim().removeSurrounding("\"")
             val target = File(cleanPath)
             val keyFile = if (target.isDirectory) {
+
                 File(target, "key.$keyType")
             } else {
                 File(cleanPath.removeSuffix(".$keyType") + ".$keyType")
             }
+
 
             keyFile.parentFile?.let { Files.createDirectories(it.toPath()) }
             keyFile.writeText(fileContent, Charsets.UTF_8)
@@ -175,10 +237,24 @@ class FifthSolution {
 
     //////// HASH functions ////////
 
+    /**
+     * Computes the lowercase hexadecimal `SHA3-512` digest of the currently loaded [file].
+     *
+     * @return 128-character hexadecimal hash string.
+     * @throws NullPointerException if [file] has not been loaded via [loadFile].
+     * @see getStreamHash
+     */
     fun getFileHashCode(): String {
         return file!!.inputStream().use { getStreamHash(it) }
     }
 
+    /**
+     * Computes a `SHA3-512` hexadecimal digest from an arbitrary [InputStream] using an 8 KB buffer,
+     * allowing files larger than 2 GB to be hashed without loading them entirely into memory.
+     *
+     * @param input Open byte stream to hash.
+     * @return 128-character lowercase hexadecimal hash string.
+     */
     fun getStreamHash(input: InputStream): String {
         val digest = MessageDigest.getInstance("SHA3-512")
         val buffer = ByteArray(8192) // to bypass 2GB size limit for single file we use buffer
@@ -192,6 +268,14 @@ class FifthSolution {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
+    /**
+     * Packages physical files and in-memory UTF-8 text entries into the root of a `.zip` archive.
+     *
+     * @param zipPath Output destination path for the `.zip` archive.
+     * @param filesToInclude List of file paths to stream into the archive root.
+     * @param textEntries Map of `entryName -> content` written directly as UTF-8 entries.
+     * @return `true` if the archive was created and closed cleanly, `false` if an I/O error occurred.
+     */
     fun createZipArchive(
         zipPath: Path, filesToInclude: List<Path>, textEntries: Map<String, String> = emptyMap()
     ): Boolean {
@@ -220,10 +304,23 @@ class FifthSolution {
 
     //////// encrypt functions ////////
 
+    /**
+     * Parses an `RSA <Base64>` key file into a `(modulus, exponent)` [BigInteger] pair.
+     *
+     * @param targer Path to the `.priv` or `.pub` key file.
+     * @return Decoded RSA key pair, or `null` if parsing fails.
+     */
     fun extractKeyFromFile(targer: String): Pair<BigInteger, BigInteger>? {
         TODO()
     }
 
+    /**
+     * Loads `key.priv` and `key.pub` from [keyDirPath], decodes their Base64 payloads,
+     * and configures [keyMaker] for signing with the private key.
+     *
+     * @param keyDirPath Directory containing `key.priv` and `key.pub`.
+     * @return `true` if both keys were loaded and applied to [keyMaker], `false` otherwise.
+     */
     fun setupSignature(keyDirPath: String): Boolean {
         val cleanPath = keyDirPath.trim().removeSurrounding("\"")
 
@@ -253,20 +350,43 @@ class FifthSolution {
         }
     }
 
+    /**
+     * Configures [keyMaker] with a public key for signature verification.
+     *
+     * @return `true` if verification setup succeeded, `false` otherwise.
+     */
     fun setupVerification(): Boolean {
         TODO("idk")
     }
 
+    /**
+     * Generates a new RSA key pair via [keyMaker] using `UTF-8` encoding.
+     *
+     * @return Pair structured as `(privateKey, publicKey)`, where each key is `(modulus, exponent)`.
+     * @see FourthSolution.generateKeys
+     */
     fun keyGen(): Pair<Pair<BigInteger, BigInteger>, Pair<BigInteger, BigInteger>> {
         keyMaker.setEncodingType(FourthSolution.EncodingTypes.UTF8)
         keyMaker.generateKeys()
         return (keyMaker.localPrivateKey!! to keyMaker.localPublicKey!!)
     }
 
+    /**
+     * Encrypts a hexadecimal [hash] string using the active RSA key configured on [keyMaker].
+     *
+     * @param hash Hexadecimal digest string to sign.
+     * @return Space-separated numeric ciphertext blocks produced by [FourthSolution.encrypt].
+     */
     fun encryptHash(hash: String): String {
         return keyMaker.encrypt(hash)
     }
 
+    /**
+     * Decrypts an [encryptedHash] string back into its original hexadecimal digest using [keyMaker].
+     *
+     * @param encryptedHash Ciphertext blocks extracted from a `.sign` payload.
+     * @return Decrypted hexadecimal hash string.
+     */
     fun decryptHash(encryptedHash: String): String {
         return keyMaker.decrypt(encryptedHash)
     }
