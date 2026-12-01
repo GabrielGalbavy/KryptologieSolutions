@@ -1,5 +1,7 @@
 ﻿package crypto.ui
 
+import crypto.algorithms.FifthSolution
+import crypto.algorithms.FifthSolutionFrame
 import crypto.availableCiphers
 import crypto.gui.*
 import java.awt.*
@@ -127,6 +129,12 @@ class WelcomeFrame : JFrame("Crypto Solver") {
 
                 3 -> {
                     val solutionFrame = FourthSolutionFrame()
+                    dispose()
+                    solutionFrame.isVisible = true
+                }
+
+                4 -> {
+                    val solutionFrame = FifthSolutionFrame()
                     dispose()
                     solutionFrame.isVisible = true
                 }
