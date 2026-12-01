@@ -1,5 +1,6 @@
 ﻿package crypto.algorithms
 
+import crypto.models.Solver
 import java.io.File
 import java.io.InputStream
 import java.math.BigInteger
@@ -18,11 +19,11 @@ import java.util.zip.ZipOutputStream
 import kotlin.io.path.*
 
 
-class FifthSolution {
-    val name: String = "DSA generator"
+class FifthSolution : Solver() {
+   override val name: String = "DSA generator"
 
 
-    fun whoAmI(): String {
+    override fun whoAmI(): String {
         return name
     }
 
