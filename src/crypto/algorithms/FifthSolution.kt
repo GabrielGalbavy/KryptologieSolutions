@@ -5,9 +5,11 @@ import java.io.InputStream
 import java.math.BigInteger
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 import java.security.Security
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
 import java.util.zip.ZipEntry
@@ -127,14 +129,15 @@ class FifthSolution {
 
         if (possibleFile.exists() && possibleFile.isFile && possibleFile.canRead()) {
             file = possibleFile
-//            fileMetadata = extractMetadata(file!!)
+            fileMetadata = extractMetadata(file!!)
+
             println("File loaded successfully amaze amaze amaze")
             return true
 
         } else {
             file = null
             fileMetadata = null
-            println("File not found/is unreadable at: ${possibleFile.absolutePath}")
+            println("File not found/is unreadable/problem with metadata at: ${possibleFile.absolutePath}")
             return false
         }
     }
@@ -235,12 +238,24 @@ class FifthSolution {
     //////// encrypt functions ////////
 
 
-    fun extractKeyFromFile(target: String): Pair<BigInteger, BigInteger>? {
+    fun extractKeyFromFile(target: String, mode: String = ""): Pair<BigInteger, BigInteger>? {
         val cleanPath = target.trim().removeSurrounding("\"")
         if (cleanPath.isBlank()) return null
 
+        val targetFile = File(cleanPath)
+        val resolvedFile = if (targetFile.isDirectory) {
+            val fileName = when (mode.lowercase()) {
+                "private", "priv" -> "key.priv"
+                "public", "pub" -> "key.pub"
+                else -> return null
+            }
+            File(targetFile, fileName)
+        } else {
+            targetFile
+        }
+
         return try {
-            val parts = File(cleanPath).readText(Charsets.UTF_8).trim().split(" ")
+            val parts = resolvedFile.readText(Charsets.UTF_8).trim().split(" ")
             if (parts.size != 2 || parts[0] != "RSA") return null
 
             val digestedKey =
