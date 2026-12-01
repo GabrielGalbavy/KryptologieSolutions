@@ -13,6 +13,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
 import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.*
 
@@ -91,8 +92,43 @@ class FifthSolution {
     }
 
 
-    fun verifySignature() {
-        TODO()
+    fun verifySignature(zipFilePath: String, pubKeyFilePath: String): Boolean {
+        val cleanZipPath = zipFilePath.trim().removeSurrounding("\"")
+        if (cleanZipPath.isBlank() || !setupVerification(pubKeyFilePath)) return false
+
+        val zipFile = File(cleanZipPath)
+
+        return !(!zipFile.exists() || !zipFile.isFile) && try {
+            ZipFile(zipFile).use { zip ->
+                val entries = zip.entries().asSequence().filter { !it.isDirectory }.toList()
+
+                val signEntry = entries.singleOrNull { it.name.endsWith(".sign", ignoreCase = true) } ?: return false
+                val docEntry = entries.singleOrNull { !it.name.endsWith(".sign", ignoreCase = true) } ?: return false
+
+                // 1. Načítanie a kontrola hlavičky .sign súboru ("RSA_SHA3-512 <Base64>")
+                val rawSignContent =
+                    zip.getInputStream(signEntry).bufferedReader(Charsets.UTF_8).use { it.readText().trim() }
+
+                if (!rawSignContent.startsWith("RSA_SHA3-512 ")) return false
+
+                // 2. Dekódovanie Base64 a dešifrovanie hashu verejným kľúčom
+                val base64Signature = rawSignContent.removePrefix("RSA_SHA3-512 ").trim()
+                val encryptedHash = Base64.getDecoder().decode(base64Signature).decodeToString()
+                val decryptedHash = decryptHash(encryptedHash).trim()
+
+                // 3. Výpočet aktuálneho SHA3-512 hashu dokumentu priamo zo streamu v archíve
+                val computedHash = zip.getInputStream(docEntry).use { getStreamHash(it) }
+
+
+                fileHash = computedHash
+                encryptedFileHash = encryptedHash
+
+                computedHash.equals(decryptedHash, ignoreCase = true)
+            }
+        } catch (e: Exception) {
+            println("verifySignature() Error: ${e.message}")
+            false
+        }
     }
 
 
@@ -230,7 +266,7 @@ class FifthSolution {
             }
             true
         } catch (e: Exception) {
-            false
+            println("createZipArchive() Error: ${e.message}"); false
         }
     }
 
@@ -274,7 +310,7 @@ class FifthSolution {
 
         return cleanPath.isNotBlank() && try {
 
-            val extractedPrivateKey = extractKeyFromFile(cleanPath) ?: return false
+            val extractedPrivateKey = extractKeyFromFile(cleanPath, "private") ?: return false
 
             privateKey = extractedPrivateKey.first to extractedPrivateKey.second
 
@@ -289,8 +325,19 @@ class FifthSolution {
     }
 
 
-    fun setupVerification(): Boolean {
-        TODO("idk")
+    fun setupVerification(pubKeyPath: String): Boolean {
+        val cleanPath = pubKeyPath.trim().removeSurrounding("\"")
+        return cleanPath.isNotBlank() && try {
+            val extractedPublicKey = extractKeyFromFile(cleanPath, "public") ?: return false
+            publicKey = extractedPublicKey
+
+            keyMaker.localPrivateKey = publicKey
+            keyMaker.setEncodingType(FourthSolution.EncodingTypes.UTF8)
+            true
+        } catch (e: Exception) {
+            println("setupVerification() Error: ${e.message}")
+            false
+        }
     }
 
     fun keyGen(): Pair<Pair<BigInteger, BigInteger>, Pair<BigInteger, BigInteger>> {
