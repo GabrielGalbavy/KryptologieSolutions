@@ -58,7 +58,7 @@ class FifthSolution {
     //////// signature functions ////////
 
 
-    fun signThisFile(): Boolean {
+    fun signHereHereAndHere(): Boolean {
         val cleanOutputDir = outputFilePath.trim().removeSurrounding("\"")
         val cleanKeyDir = keyFilePath.trim().removeSurrounding("\"")
         if (cleanOutputDir.isBlank() || cleanKeyDir.isBlank()) return false
