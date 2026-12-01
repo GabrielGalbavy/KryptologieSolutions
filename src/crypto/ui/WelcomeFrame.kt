@@ -1,7 +1,5 @@
 ﻿package crypto.ui
 
-import crypto.algorithms.FifthSolution
-import crypto.algorithms.FifthSolutionFrame
 import crypto.availableCiphers
 import crypto.gui.*
 import java.awt.*
