@@ -141,7 +141,19 @@ class FifthSolution {
 
 
     private fun extractMetadata(target: File): FileMetadata {
-        TODO()
+        val attrs = Files.readAttributes(target.toPath(), BasicFileAttributes::class.java)
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault())
+
+        val fileType = target.extension.takeIf { it.isNotBlank() }?.uppercase() ?: "Bez prípony"
+
+        return FileMetadata(
+            name = target.name,
+            path = target.absolutePath,
+            type = fileType,
+            sizeBytes = attrs.size(),
+            createdAt = formatter.format(attrs.creationTime().toInstant()),
+            modifiedAt = formatter.format(attrs.lastModifiedTime().toInstant())
+        )
     }
 
 
