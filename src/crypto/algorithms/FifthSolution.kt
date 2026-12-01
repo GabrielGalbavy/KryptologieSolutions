@@ -80,7 +80,7 @@ class FifthSolution {
             createZipArchive(
                 zipPath = targetZipPath,
                 filesToInclude = listOf(fileToSign /*, publicKeyPath*/),
-                textEntries = mapOf("${targetZipPath.name.removeSuffix(".zip")}.sign" to signContent)
+                textEntries = mapOf("${fileToSign.name}.sign" to signContent)
             )
         } catch (e: Exception) {
             println("signThisFile() Error: ${e.message}")
@@ -242,31 +242,19 @@ class FifthSolution {
     }
 
 
-    fun setupSignature(keyDirPath: String): Boolean {
-        val cleanPath = keyDirPath.trim().removeSurrounding("\"")
+    fun setupSignature(keyPath: String): Boolean {
+        val cleanPath = keyPath.trim().removeSurrounding("\"")
 
         return cleanPath.isNotBlank() && try {
-            val dir = File(cleanPath)
-            if (!dir.exists() || !dir.isDirectory) return false
 
-            val extPrivateKey =
-                File(dir, "key.priv").readText(Charsets.UTF_8).trim().drop(4).trim() // .drop(4) -> "RSA " seq
-            val extPublicKey = File(dir, "key.pub").readText(Charsets.UTF_8).trim().drop(4).trim()
+            val extractedPrivateKey = extractKeyFromFile(cleanPath) ?: return false
 
-            val digestedPrivateKey =
-                Base64.getDecoder().decode(extPrivateKey).decodeToString().trim().split(" ").map { it.toBigInteger() }
-
-            privateKey = digestedPrivateKey[0] to digestedPrivateKey[1]
-
-            val digestedPublicKey =
-                Base64.getDecoder().decode(extPublicKey).decodeToString().trim().split(" ").map { it.toBigInteger() }
-
-            publicKey = digestedPublicKey[0] to digestedPublicKey[1]
+            privateKey = extractedPrivateKey.first to extractedPrivateKey.second
 
             keyMaker.remotePublicKey = privateKey
             keyMaker.setEncodingType(FourthSolution.EncodingTypes.UTF8)
 
-            privateKey != null && publicKey != null
+            privateKey != null
         } catch (e: Exception) {
             println("setupSignature() Error: ${e.message}")
             false
