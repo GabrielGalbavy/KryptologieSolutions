@@ -14,17 +14,17 @@ abstract class Solver {
     /**
      * Turns `Open Text` in `String` form into `Cipher Text` by using provided `Key`.
      */
-    abstract fun encrypt(input: String): String
+    open fun encrypt(input: String): String {return input}
 
     /**
      * Turns `Cipher Text` in `String` form into `Open Text` by using provided `Key`.
      */
-    abstract fun decrypt(input: String): String
+    open fun decrypt(input: String): String {return input}
 
     /**
      * Turns Open Text in `String` form into `normalized` text format that is ready for encryption.
      */
-    abstract fun filter(input: String): String
+    open fun filter(input: String): String {return input}
 
 
     //////// utils ////////

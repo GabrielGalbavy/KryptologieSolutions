@@ -1,15 +1,12 @@
 package crypto
 
-import crypto.algorithms.FirstSolution
-import crypto.algorithms.FourthSolution
-import crypto.algorithms.SecondSolution
-import crypto.algorithms.ThirdSolution
+import crypto.algorithms.*
 import crypto.models.Solver
 import crypto.ui.WelcomeFrame
 import javax.swing.SwingUtilities
 
-val availableSolutions: Array<Solver> = arrayOf(
-    FirstSolution(), SecondSolution(), ThirdSolution(), FourthSolution()
+val availableSolutions = arrayOf(
+    FirstSolution(), SecondSolution(), ThirdSolution(), FourthSolution(), FifthSolution()
 )
 val availableCiphers = availableSolutions.map { it.whoAmI() }.toTypedArray()
 

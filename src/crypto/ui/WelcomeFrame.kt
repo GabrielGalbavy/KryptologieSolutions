@@ -1,7 +1,6 @@
 ﻿package crypto.ui
 
 import crypto.availableCiphers
-import crypto.gui.*
 import java.awt.*
 import javax.swing.*
 import javax.swing.event.PopupMenuEvent
@@ -127,6 +126,12 @@ class WelcomeFrame : JFrame("Crypto Solver") {
 
                 3 -> {
                     val solutionFrame = FourthSolutionFrame()
+                    dispose()
+                    solutionFrame.isVisible = true
+                }
+
+                4 -> {
+                    val solutionFrame = FifthSolutionFrame()
                     dispose()
                     solutionFrame.isVisible = true
                 }
