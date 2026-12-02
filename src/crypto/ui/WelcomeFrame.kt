@@ -1,7 +1,6 @@
 ﻿package crypto.ui
 
 import crypto.availableCiphers
-import crypto.gui.*
 import java.awt.*
 import javax.swing.*
 import javax.swing.event.PopupMenuEvent

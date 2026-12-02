@@ -13,16 +13,17 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
     private val dsa = FifthSolution()
 
-    // Vybrané cesty pre jednotlivé sekcie
+    // Selected paths for each section
     private var keyGenOutputDir: String = ""
     private var signPrivKeyPath: String = ""
     private var verifyZipPath: String = ""
     private var verifyPubKeyPath: String = ""
 
-    // Paleta farieb podľa RSA rozhrania
+    // Color palette matching the RSA interface
     private val bgWindow = Color.WHITE
     private val cardGray = Color(228, 230, 234)
     private val rsaPurple = Color(142, 36, 242)
+    private val colorMenuPurple = Color(184, 134, 234)
     private val keySectorAmber = Color(242, 169, 0)
     private val mintTurquoise = Color(115, 242, 212)
     private val skyCyan = Color(52, 182, 245)
@@ -37,9 +38,11 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
     private val inkMuted = Color(75, 80, 90)
 
     private val defaultMetadataPlaceholder =
-        "ŽIADNY SÚBOR NIE JE NAČÍTANÝ.\n\nPo výbere dokumentu sa tu zobrazí:\n• Názov a cesta\n• Typ (prípona) a veľkosť\n• Dátum vytvorenia a úpravy"
+        "NO FILE LOADED.\n\nSelect a document to display:\n• File name and path\n• Type (extension) and size\n• Creation and modification dates"
 
-    // UI komponenty
+    // UI components
+    private lateinit var backBtn: RoundedButton
+
     private lateinit var btnKeyOutPath: RoundedButton
     private lateinit var btnGenerate: RoundedButton
     private lateinit var lblKeyGenStatus: JLabel
@@ -58,8 +61,8 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
     init {
         defaultCloseOperation = EXIT_ON_CLOSE
-        minimumSize = Dimension(1240, 610)
-        preferredSize = Dimension(1240, 610)
+        minimumSize = Dimension(1060, 600)
+        preferredSize = Dimension(1180, 650)
         layout = BorderLayout()
         contentPane.background = bgWindow
 
@@ -71,24 +74,51 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
     }
 
     private fun createHeaderPanel(): JPanel {
-        return JPanel().apply {
-            layout = BoxLayout(this, BoxLayout.Y_AXIS)
+        return JPanel(BorderLayout()).apply {
             background = bgWindow
-            border = EmptyBorder(20, 28, 8, 28)
+            border = EmptyBorder(18, 28, 8, 28)
 
-            val title = JLabel("DSA").apply {
-                font = Font("Consolas", Font.BOLD, 32)
-                foreground = rsaPurple
-                alignmentX = LEFT_ALIGNMENT
+            val titleStack = JPanel().apply {
+                layout = BoxLayout(this, BoxLayout.Y_AXIS)
+                background = bgWindow
+
+                val title = JLabel("DSA").apply {
+                    font = Font("Consolas", Font.BOLD, 36)
+                    foreground = rsaPurple
+                    alignmentX = LEFT_ALIGNMENT
+                }
+                val subtitle = JLabel("DIGITAL SIGNATURE ALGORITHM").apply {
+                    font = Font("Consolas", Font.BOLD, 19)
+                    foreground = inkDark
+                    alignmentX = LEFT_ALIGNMENT
+                }
+                add(title)
+                add(Box.createVerticalStrut(2))
+                add(subtitle)
             }
-            val subtitle = JLabel("DIGITAL SIGNATURE ALGORITHM").apply {
+
+            backBtn = RoundedButton(16, colorMenuPurple, darkText = false).apply {
+                text = "Menu"
                 font = Font("Consolas", Font.BOLD, 17)
-                foreground = inkDark
-                alignmentX = LEFT_ALIGNMENT
+                foreground = Color.decode("#E3E3E3")
+                preferredSize = Dimension(126, 44)
+                minimumSize = Dimension(126, 44)
+                maximumSize = Dimension(126, 44)
+
+                addActionListener {
+                    val welcomeFrame = WelcomeFrame()
+                    welcomeFrame.isVisible = true
+                    dispose()
+                }
             }
-            add(title)
-            add(Box.createVerticalStrut(2))
-            add(subtitle)
+
+            val rightWrapper = JPanel(FlowLayout(FlowLayout.RIGHT, 0, 6)).apply {
+                background = bgWindow
+                add(backBtn)
+            }
+
+            add(titleStack, BorderLayout.WEST)
+            add(rightWrapper, BorderLayout.EAST)
         }
     }
 
@@ -103,19 +133,19 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
                 weighty = 1.0
             }
 
-            // 1. stĺpec: KEY SECTOR (26 %)
+            // Column 1: KEY SECTOR (26%)
             gbc.gridx = 0
             gbc.weightx = 0.26
             gbc.insets = Insets(0, 0, 0, 16)
             add(createKeyGeneratorPanel().lockGridSize(), gbc)
 
-            // 2. stĺpec: SIGNATURE + metadata (48 %)
+            // Column 2: SIGNATURE + metadata (48%)
             gbc.gridx = 1
             gbc.weightx = 0.48
             gbc.insets = Insets(0, 0, 0, 16)
             add(createSignaturePanel().lockGridSize(), gbc)
 
-            // 3. stĺpec: VERIFICATION (26 %)
+            // Column 3: VERIFICATION (26%)
             gbc.gridx = 2
             gbc.weightx = 0.26
             gbc.insets = Insets(0, 0, 0, 0)
@@ -130,7 +160,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
         btnKeyOutPath = createActionButton(
             title = "OUTPUT PATH",
-            subtitle = "Klikni pre výber priečinka",
+            subtitle = "Click to choose folder",
             bgColor = Color.WHITE,
             darkText = true
         ).apply {
@@ -145,7 +175,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
             addActionListener { handleGenerateKeys() }
         }
 
-        lblKeyGenStatus = createStatusLabel("Vyber priečinok pre .priv a .pub", inkDark)
+        lblKeyGenStatus = createStatusLabel("Select folder for .priv and .pub", inkDark)
 
         val content = JPanel().apply {
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
@@ -170,7 +200,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
         btnFileToSign = createActionButton(
             title = "FILE TO SIGN",
-            subtitle = "Vyber ľubovoľný dokument",
+            subtitle = "Select any document",
             bgColor = skyCyan,
             darkText = false
         ).apply {
@@ -181,7 +211,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
             isEditable = false
             lineWrap = true
             wrapStyleWord = false
-            font = Font("Consolas", Font.PLAIN, 12)
+            font = Font("Consolas", Font.PLAIN, 14)
             foreground = Color.WHITE
             background = electricIndigo
             caretColor = Color.WHITE
@@ -205,7 +235,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
         btnKeyForSign = createActionButton(
             title = "KEY FOR SIGN",
-            subtitle = "Vyber súbor key.priv",
+            subtitle = "Select key.priv file",
             bgColor = orchidPurple,
             darkText = false
         ).apply {
@@ -214,14 +244,14 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
         btnSign = createActionButton(
             title = "SIGN",
-            subtitle = "Vytvoriť .zip podpis",
+            subtitle = "Create signed .zip",
             bgColor = royalCobalt,
             darkText = false
         ).apply {
             addActionListener { handleSignFile() }
         }
 
-        lblSignStatus = createStatusLabel("Pripravené na podpis", inkMuted)
+        lblSignStatus = createStatusLabel("Ready to sign", inkMuted)
 
         val rightControls = JPanel().apply {
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
@@ -270,7 +300,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
         btnFileToVerify = createActionButton(
             title = "FILE TO VERIFY",
-            subtitle = "Vyber podpísaný .zip",
+            subtitle = "Select signed .zip",
             bgColor = skyCyan,
             darkText = false
         ).apply {
@@ -279,7 +309,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
         btnPublicKeyFile = createActionButton(
             title = "PUBLIC KEY FILE",
-            subtitle = "Vyber súbor key.pub",
+            subtitle = "Select key.pub file",
             bgColor = softLavender,
             darkText = false
         ).apply {
@@ -294,20 +324,20 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
             addActionListener { handleVerifySignature() }
         }
 
-        lblVerifyResult = RoundedLabel("ČAKÁ NA OVERENIE", 14, Color.WHITE, inkMuted).apply {
-            font = Font("Consolas", Font.BOLD, 12)
+        lblVerifyResult = RoundedLabel("AWAITING VERIFICATION", 14, Color.WHITE, inkMuted).apply {
+            font = Font("Consolas", Font.BOLD, 14)
             border = EmptyBorder(12, 8, 12, 8)
             alignmentX = CENTER_ALIGNMENT
-            minimumSize = Dimension(0, 48)
-            preferredSize = Dimension(0, 48)
-            maximumSize = Dimension(Int.MAX_VALUE, 48)
+            minimumSize = Dimension(0, 54)
+            preferredSize = Dimension(0, 54)
+            maximumSize = Dimension(Int.MAX_VALUE, 54)
         }
 
         txtVerifyDetails = JTextArea("").apply {
             isEditable = false
             lineWrap = true
             wrapStyleWord = false
-            font = Font("Consolas", Font.PLAIN, 11)
+            font = Font("Consolas", Font.PLAIN, 13)
             foreground = inkDark
             background = cardGray
             border = EmptyBorder(6, 4, 4, 4)
@@ -321,8 +351,8 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
             verticalScrollBarPolicy = ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED
             alignmentX = CENTER_ALIGNMENT
             minimumSize = Dimension(0, 60)
-            preferredSize = Dimension(0, 110)
-            maximumSize = Dimension(Int.MAX_VALUE, 160)
+            preferredSize = Dimension(0, 120)
+            maximumSize = Dimension(Int.MAX_VALUE, 170)
         }
 
         val content = JPanel().apply {
@@ -344,7 +374,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
         return card
     }
 
-    // ==================== AKCIE & DIALÓGY ====================
+    // ==================== ACTIONS & DIALOGS ====================
 
     private fun openNativeFileDialog(
         title: String,
@@ -364,7 +394,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
     private fun chooseKeyOutputDirectory() {
         val selected = openNativeFileDialog(
-            title = "Vyber cieľový priečinok pre kľúče (potvrď Uložiť)",
+            title = "Select target folder for keys (click Save)",
             mode = FileDialog.SAVE,
             defaultFile = "key.priv"
         ) ?: return
@@ -372,53 +402,58 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
         val targetDir = selected.parentFile ?: return
         keyGenOutputDir = targetDir.absolutePath
         btnKeyOutPath.updateLabels("OUTPUT PATH", targetDir.name)
-        lblKeyGenStatus.text = "Cieľ: ${targetDir.name}"
+        lblKeyGenStatus.text = "Target: ${targetDir.name}"
     }
 
     private fun handleGenerateKeys() {
         if (keyGenOutputDir.isBlank()) {
-            JOptionPane.showMessageDialog(this, "Najprv vyber výstupný priečinok.", "Chýba cesta", JOptionPane.WARNING_MESSAGE)
+            JOptionPane.showMessageDialog(
+                this,
+                "Please select an output folder first.",
+                "Missing Path",
+                JOptionPane.WARNING_MESSAGE
+            )
             return
         }
 
         dsa.outputFilePath = keyGenOutputDir
         runAsync(
             statusLabel = lblKeyGenStatus,
-            busyText = "Generujem RSA kľúče...",
+            busyText = "Generating RSA keys...",
             task = { dsa.exportKeys() }
         ) { success ->
             if (success) {
                 val exportedFolder = File(dsa.keyFilePath).name
-                lblKeyGenStatus.text = "Exportované: $exportedFolder"
+                lblKeyGenStatus.text = "Exported: $exportedFolder"
 
                 val generatedPriv = Path(dsa.keyFilePath, "key.priv").toFile()
                 if (generatedPriv.exists()) {
                     signPrivKeyPath = generatedPriv.absolutePath
-                    btnKeyForSign.updateLabels("KEY FOR SIGN", "${generatedPriv.name} (nový)")
+                    btnKeyForSign.updateLabels("KEY FOR SIGN", "${generatedPriv.name} (new)")
                 }
             } else {
-                lblKeyGenStatus.text = "Chyba pri generovaní kľúčov."
+                lblKeyGenStatus.text = "Error generating keys."
             }
         }
     }
 
     private fun chooseDocumentToSign() {
-        val selected = openNativeFileDialog("Vyber súbor na podpísanie") ?: return
+        val selected = openNativeFileDialog("Select file to sign") ?: return
         dsa.inputFilePath = selected.absolutePath
         if (dsa.loadFile() && dsa.fileMetadata != null) {
             val meta = dsa.fileMetadata!!
             btnFileToSign.updateLabels("FILE TO SIGN", meta.name)
             renderMetadata(meta)
-            lblSignStatus.text = "Súbor načítaný"
+            lblSignStatus.text = "File loaded"
         } else {
-            btnFileToSign.updateLabels("FILE TO SIGN", "Vyber ľubovoľný dokument")
+            btnFileToSign.updateLabels("FILE TO SIGN", "Select any document")
             txtMetadata.text = defaultMetadataPlaceholder
-            lblSignStatus.text = "Súbor sa nepodarilo načítať"
+            lblSignStatus.text = "Failed to load file"
         }
     }
 
     private fun choosePrivateKeyFile() {
-        val selected = openNativeFileDialog("Vyber privátny kľúč (.priv)", defaultFile = "*.priv") ?: return
+        val selected = openNativeFileDialog("Select private key (.priv)", defaultFile = "*.priv") ?: return
         signPrivKeyPath = selected.absolutePath
         btnKeyForSign.updateLabels("KEY FOR SIGN", selected.name)
     }
@@ -426,16 +461,26 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
     private fun handleSignFile() {
         val sourceFile = dsa.file
         if (sourceFile == null) {
-            JOptionPane.showMessageDialog(this, "Najprv vyber dokument na podpísanie.", "Chýba súbor", JOptionPane.WARNING_MESSAGE)
+            JOptionPane.showMessageDialog(
+                this,
+                "Please select a document to sign first.",
+                "Missing File",
+                JOptionPane.WARNING_MESSAGE
+            )
             return
         }
         if (signPrivKeyPath.isBlank()) {
-            JOptionPane.showMessageDialog(this, "Vyber privátny kľúč (.priv).", "Chýba kľúč", JOptionPane.WARNING_MESSAGE)
+            JOptionPane.showMessageDialog(
+                this,
+                "Please select a private key (.priv).",
+                "Missing Key",
+                JOptionPane.WARNING_MESSAGE
+            )
             return
         }
 
         var chosenZip = openNativeFileDialog(
-            title = "Uložiť podpísaný archív (.zip)",
+            title = "Save signed archive (.zip)",
             mode = FileDialog.SAVE,
             defaultFile = "${sourceFile.name}.zip"
         ) ?: return
@@ -450,27 +495,27 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
         runAsync(
             statusLabel = lblSignStatus,
-            busyText = "Hashujem a podpisujem...",
+            busyText = "Hashing and signing...",
             task = { dsa.signHereHereAndHere() }
         ) { success ->
             if (success) {
-                lblSignStatus.text = "Uložené: $targetZipName"
+                lblSignStatus.text = "Saved: $targetZipName"
                 dsa.fileMetadata?.let { renderMetadata(it, dsa.fileHash) }
             } else {
-                lblSignStatus.text = "Podpisovanie zlyhalo!"
+                lblSignStatus.text = "Signing failed!"
             }
         }
     }
 
     private fun chooseZipToVerify() {
-        val selected = openNativeFileDialog("Vyber podpísaný archív (.zip)", defaultFile = "*.zip") ?: return
+        val selected = openNativeFileDialog("Select signed archive (.zip)", defaultFile = "*.zip") ?: return
         verifyZipPath = selected.absolutePath
         btnFileToVerify.updateLabels("FILE TO VERIFY", selected.name)
         resetVerificationResult()
     }
 
     private fun choosePublicKeyFile() {
-        val selected = openNativeFileDialog("Vyber verejný kľúč (.pub)", defaultFile = "*.pub") ?: return
+        val selected = openNativeFileDialog("Select public key (.pub)", defaultFile = "*.pub") ?: return
         verifyPubKeyPath = selected.absolutePath
         btnPublicKeyFile.updateLabels("PUBLIC KEY FILE", selected.name)
         resetVerificationResult()
@@ -480,14 +525,14 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
         if (verifyZipPath.isBlank() || verifyPubKeyPath.isBlank()) {
             JOptionPane.showMessageDialog(
                 this,
-                "Vyber podpísaný .zip archív aj verejný kľúč (.pub).",
-                "Chýbajúce vstupy",
+                "Please select both a signed .zip archive and a public key (.pub).",
+                "Missing Inputs",
                 JOptionPane.WARNING_MESSAGE
             )
             return
         }
 
-        lblVerifyResult.setState("OVERUJEM PODPIS...", Color.WHITE, inkMuted)
+        lblVerifyResult.setState("VERIFYING SIGNATURE...", Color.WHITE, inkMuted)
         txtVerifyDetails.text = ""
 
         setControlsEnabled(false)
@@ -496,19 +541,19 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
             SwingUtilities.invokeLater {
                 setControlsEnabled(true)
                 if (isAuthentic) {
-                    lblVerifyResult.setState("PRAVÝ DOKUMENT (PLATNÝ)", emeraldValid, Color.WHITE)
+                    lblVerifyResult.setState("AUTHENTIC DOCUMENT (VALID)", emeraldValid, Color.WHITE)
                     txtVerifyDetails.text = "SHA3-512:\n${dsa.fileHash}"
                     txtVerifyDetails.caretPosition = 0
                 } else {
-                    lblVerifyResult.setState("UPRAVENÝ / NEPLATNÝ PODPIS", vermilionRed, Color.WHITE)
-                    txtVerifyDetails.text = "Dokument bol zmenený, podpis je poškodený alebo nesedí verejný kľúč."
+                    lblVerifyResult.setState("MODIFIED / INVALID SIGNATURE", vermilionRed, Color.WHITE)
+                    txtVerifyDetails.text = "The document has been altered, the signature is corrupted, or the public key does not match."
                     txtVerifyDetails.caretPosition = 0
                 }
             }
         }.start()
     }
 
-    // ==================== UI & ASYNC HELPERY ====================
+    // ==================== UI & ASYNC HELPERS ====================
 
     private fun <T : JComponent> T.lockGridSize(): T = apply {
         minimumSize = Dimension(0, 0)
@@ -534,6 +579,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
     private fun setControlsEnabled(enabled: Boolean) {
         listOf(
+            backBtn,
             btnKeyOutPath,
             btnGenerate,
             btnFileToSign,
@@ -546,18 +592,18 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
     }
 
     private fun resetVerificationResult() {
-        lblVerifyResult.setState("ČAKÁ NA OVERENIE", Color.WHITE, inkMuted)
+        lblVerifyResult.setState("AWAITING VERIFICATION", Color.WHITE, inkMuted)
         txtVerifyDetails.text = ""
     }
 
     private fun renderMetadata(meta: FifthSolution.FileMetadata, hash: String? = null) {
         txtMetadata.text = buildString {
-            appendLine("Názov:     ${meta.name}")
-            appendLine("Typ:       ${meta.type}")
-            appendLine("Veľkosť:   ${formatBytes(meta.sizeBytes)} (${meta.sizeBytes} B)")
-            appendLine("Vytvorené: ${meta.createdAt}")
-            appendLine("Upravené:  ${meta.modifiedAt}")
-            append("Cesta:     ${meta.path}")
+            appendLine("Name:      ${meta.name}")
+            appendLine("Type:      ${meta.type}")
+            appendLine("Size:      ${formatBytes(meta.sizeBytes)} (${meta.sizeBytes} B)")
+            appendLine("Created:   ${meta.createdAt}")
+            appendLine("Modified:  ${meta.modifiedAt}")
+            append("Path:      ${meta.path}")
             if (!hash.isNullOrBlank()) {
                 append("\n\nSHA3-512:\n$hash")
             }
@@ -571,7 +617,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
             border = EmptyBorder(18, 18, 18, 18)
 
             val header = JLabel(titleText, SwingConstants.CENTER).apply {
-                font = Font("Consolas", Font.BOLD, 18)
+                font = Font("Consolas", Font.BOLD, 21)
                 foreground = titleColor
             }
             add(header, BorderLayout.NORTH)
@@ -584,7 +630,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
         bgColor: Color,
         darkText: Boolean
     ): RoundedButton {
-        val height = if (subtitle != null) 56 else 46
+        val height = if (subtitle != null) 64 else 52
         return RoundedButton(16, bgColor, darkText).apply {
             alignmentX = CENTER_ALIGNMENT
             minimumSize = Dimension(0, height)
@@ -596,12 +642,12 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
 
     private fun createStatusLabel(initialText: String, textColor: Color): JLabel {
         return JLabel(initialText, SwingConstants.CENTER).apply {
-            font = Font("Consolas", Font.BOLD, 12)
+            font = Font("Consolas", Font.BOLD, 14)
             foreground = textColor
             alignmentX = CENTER_ALIGNMENT
-            minimumSize = Dimension(0, 24)
-            preferredSize = Dimension(0, 24)
-            maximumSize = Dimension(Int.MAX_VALUE, 24)
+            minimumSize = Dimension(0, 28)
+            preferredSize = Dimension(0, 28)
+            maximumSize = Dimension(Int.MAX_VALUE, 28)
         }
     }
 
@@ -614,7 +660,7 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
         }
     }
 
-    // ==================== VLASTNÉ ZAOBLENÉ KOMPONENTY ====================
+    // ==================== CUSTOM ROUNDED COMPONENTS ====================
 
     private class RoundedPanel(
         private val radius: Int,
@@ -697,9 +743,9 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
             val titleHex = if (darkText) "#121418" else "#FFFFFF"
             val subHex = if (darkText) "#2E333D" else "#EEF3FF"
             text = if (subtitle.isNullOrBlank()) {
-                "<html><center><span style='font-family:Consolas;font-size:11pt;color:$titleHex;'><b>$title</b></span></center></html>"
+                "<html><center><span style='font-family:Consolas;font-size:13pt;color:$titleHex;'><b>$title</b></span></center></html>"
             } else {
-                "<html><center><span style='font-family:Consolas;font-size:11pt;color:$titleHex;'><b>$title</b></span><br><span style='font-family:Consolas;font-size:8.5pt;color:$subHex;'>$subtitle</span></center></html>"
+                "<html><center><span style='font-family:Consolas;font-size:13pt;color:$titleHex;'><b>$title</b></span><br><span style='font-family:Consolas;font-size:10pt;color:$subHex;'>$subtitle</span></center></html>"
             }
         }
 
@@ -723,5 +769,15 @@ class FifthSolutionFrame : JFrame("AP3KR — Digital Signature Algorithm") {
                 (c.blue + delta).coerceIn(0, 255)
             )
         }
+    }
+}
+
+fun main() {
+    try {
+        UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
+    } catch (_: Exception) {
+    }
+    SwingUtilities.invokeLater {
+        FifthSolutionFrame().isVisible = true
     }
 }

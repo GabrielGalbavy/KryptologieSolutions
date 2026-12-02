@@ -1,9 +1,9 @@
-﻿package crypto.gui
+﻿package crypto.ui
 
 import crypto.algorithms.FourthSolution
 import crypto.algorithms.FourthSolution.EncodingTypes
-import crypto.ui.WelcomeFrame
 import java.awt.*
+import java.awt.datatransfer.StringSelection
 import javax.swing.*
 import javax.swing.border.EmptyBorder
 
@@ -345,7 +345,7 @@ class FourthSolutionFrame : JFrame("RSA Šifra") {
                     fullText
                 }
                 if (textToCopy.isNotEmpty()) {
-                    val stringSelection = java.awt.datatransfer.StringSelection(textToCopy)
+                    val stringSelection = StringSelection(textToCopy)
                     Toolkit.getDefaultToolkit().systemClipboard.setContents(stringSelection, null)
                 }
             }
