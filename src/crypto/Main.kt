@@ -1,7 +1,6 @@
 package crypto
 
 import crypto.algorithms.*
-import crypto.models.Solver
 import crypto.ui.WelcomeFrame
 import javax.swing.SwingUtilities
 

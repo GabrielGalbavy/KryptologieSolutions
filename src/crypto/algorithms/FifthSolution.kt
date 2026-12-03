@@ -20,7 +20,7 @@ import kotlin.io.path.*
 
 
 class FifthSolution : Solver() {
-   override val name: String = "DSA generator"
+    override val name: String = "DSA generator"
 
 
     override fun whoAmI(): String {
@@ -72,6 +72,7 @@ class FifthSolution : Solver() {
         return try {
             val fileToSign = file!!.toPath()
             fileHash = getFileHashCode()
+            println("this is file hash ->> $fileHash")
             encryptedFileHash = encryptHash(fileHash)
 
             val base64Signature = Base64.getEncoder().encodeToString(encryptedFileHash.toByteArray(Charsets.UTF_8))
@@ -119,7 +120,6 @@ class FifthSolution : Solver() {
 
                 // 3. Výpočet aktuálneho SHA3-512 hashu dokumentu priamo zo streamu v archíve
                 val computedHash = zip.getInputStream(docEntry).use { getStreamHash(it) }
-
 
                 fileHash = computedHash
                 encryptedFileHash = encryptedHash

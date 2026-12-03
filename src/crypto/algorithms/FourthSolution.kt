@@ -249,13 +249,24 @@ class FourthSolution : Solver() {
         return "$first$body$last".toBigInteger() // [1-9] + 12..n digits + odd number
     }
 
-    private fun rabinMillerTest(testedNumber: BigInteger): Boolean {
+    /**
+     * Probabilistic Miller–Rabin primality test.
+     *
+     * Mathematical variables:
+     * - [n]: The odd integer (> 3) being tested for primality.
+     * - [s]: The largest exponent of 2 dividing (n - 1), such that n - 1 = 2^s * m.
+     * - [m]: The odd integer factor in the decomposition n - 1 = 2^s * m.
+     * - [k]: Number of testing rounds (witnesses), bounding error probability to <= 4^(-k).
+     * - [a]: Randomly chosen witness (base) in the range 1 < a < n - 1.
+     * - [b]: Modular exponentiation value, initialized as a^m mod n and iteratively squared (b^2 mod n).
+     * - [r]: Squaring step index in the range 1 <= r <= s - 1.
+     */
+    private fun rabinMillerTest(n: BigInteger): Boolean {
         /**
-         * explained in dedicated .pdf file (they are in gitignore so good lock everyone else)
-         *
-         * step 1.) find n-1 = 2^k * m
+         * - explained in dedicated .pdf file (they are in gitignore so good luck everyone else)
+         * - step 1.) find n - 1 = 2^s * m
          */
-        val nMinusOne = testedNumber.subtract(BigInteger.ONE)
+        val nMinusOne = n.subtract(BigInteger.ONE)
         var m: BigInteger = nMinusOne
         val source = SecureRandom()
         var s = 0
@@ -267,33 +278,32 @@ class FourthSolution : Solver() {
 
         for (i in 1..k) { // could be .forEach{} but then it looks bad
             /**
-             * step 2.) pick value witness, where witness: 1 < witness < n-1
-             * variables naming is totally random stitched from multiple sources
+             * - step 2.) pick value a (witness), where 1 < a < n - 1
              */
-            var witness: BigInteger // a number which considers n is prime/composite number
+            var a: BigInteger // base witness used to test whether n is prime or composite
 
             do {
-                witness = BigInteger(testedNumber.bitLength(), source)
+                a = BigInteger(n.bitLength(), source)
                 // generates random number with same bit length as n
-            } while (witness <= BigInteger.ONE || witness >= testedNumber.subtract(BigInteger.ONE))
+            } while (a <= BigInteger.ONE || a >= n.subtract(BigInteger.ONE))
 
             /** step 3.) b = a^m mod(n) */
-
-            var b = witness.modPow(m, testedNumber)
+            var b = a.modPow(m, n)
 
             if (b == BigInteger.ONE || b == nMinusOne) {
-                continue // testedNumber is considered prime for provided witness
+                continue // n is considered probably prime for provided witness a
             }
-            /** b is neither 1/-1, running deeper test loop */
-            var isComposite = true // testedNumber is considered composite until proven otherwise
+
+            /** b is neither 1 nor -1 (mod n), running deeper squaring loop */
+            var isComposite = true // n is considered composite until proven otherwise
 
             for (r in 1..<s) {
-                b = b.modPow(BigInteger.TWO, testedNumber)
+                b = b.modPow(BigInteger.TWO, n)
                 if (b == BigInteger.ONE) {
-                    return false // we can definitely say testedNumber is composite
+                    return false // we can definitely say n is composite
                 } else if (b == nMinusOne) {
                     isComposite = false
-                    break // testedNumber is considered prime for provided witness
+                    break // n is considered probably prime for provided witness a
                 }
             }
 
@@ -301,6 +311,6 @@ class FourthSolution : Solver() {
                 return false
             }
         }
-        return true // testedNumber is definitely maybe prime
+        return true // n is definitely maybe prime
     }
 }
