@@ -12,34 +12,35 @@ A modular desktop application built with **Kotlin** and **Java Swing** for solvi
 
 ## Features
 
-- **Launch Menu**
-  - Unified entry point for navigating between all implemented cryptographic modules
-- **1. Affine Cipher**
+### **Launch Menu**
+- Unified entry point for navigating between all implemented cryptographic modules
+### **Affine Cipher**
   - **Encryption & Decryption** using modular affine transformations ($E(x) = (a \cdot x + b) \bmod 26$)
   - **Live Alphabet Substitution Grid** for real-time character mapping visualization
   - **Text Normalization** and automatic input filtering
   - **Keyword Formatting** generated from a custom dictionary
   - **Key Validation** with support for positive and negative key normalizations
-- **2. Playfair Cipher**
+### **Playfair Cipher**
   - **Encryption & Decryption** using classic digraph substitution rules
   - **Live 5×5 Matrix Substitution Grid**
   - **Multi-Language Alphabet Support** (English: `J = I`, Czech: `W = V`)
   - **Text Normalization & Filtering** with smart separator insertion (`X` / `Q`)
   - **Dynamic Key Processing** with custom keyword mapping support
   - **Formatted Output** chunked into 5-character blocks
-- **3. ADFG(V)X Cipher**
+### **ADFG(V)X Cipher**
   - **Encryption & Decryption** with selectable 5×5 (`ADFGX`) and 6×6 (`ADFGVX`) Polybius grids
   - **Multi-Language Alphabet Support** (English: `J = I`, Czech: `W = V`)
   - **Text Normalization & Filtering** with dynamic wildcard masking (including digits in 5×5 mode)
   - **Seed-Based Table Generation** for reproducible cipher grids
   - **Formatted Output** chunked into 5-character blocks
-- **4. RSA Cipher**
+### **RSA Cipher**
   - **Encryption & Decryption** using asymmetric public/private key pairs
+  - Variable **key length** and Rabin Miller **test depth**
   - **Miller–Rabin Primality Test** with configurable test depth and prime bit length
   - **Local Key-Pair Generation** displaying public and private modulus/exponent values
   - **Dual Encoding Standards** supporting both `UTF-8` and `UTF-16`
   - **Block Message Masking** into 8- or 4-character chunks (8/16 bits per character) with out-of-range fallback (`?`)
-- **5. Digital Signature Algorithm (DSA)**
+### **Digital Signature Algorithm (DSA)**
   - **RSA Key-Pair Export** into standardized `.priv` and `.pub` files (`RSA <Base64>`)
   - **File Metadata Inspection** (file name, type/extension, byte size, path, creation & modification timestamps)
   - **Streaming SHA3-512 Hashing** with an 8 KB buffer for memory-safe processing of large binary files
