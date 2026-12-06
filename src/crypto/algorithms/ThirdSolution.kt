@@ -101,7 +101,7 @@ class ThirdSolution : Solver() {
             }
         }
 
-        val shuffledList = rawAlphabet.toList().shuffled(randomOperator)
+        val shuffledList:List<Char> = rawAlphabet.toList().shuffled(randomOperator)
 
         // constructing the table with power of math and shi
         return Array(size) { rowIndex ->
